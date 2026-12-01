@@ -1,12 +1,11 @@
 /** @param {number} power attack or defense stat (roll range 1..power inclusive) */
-import { heroes } from "../data/heroes.js";
 
 
 function rollPower(power) {
   return Math.floor(Math.random() * power) + 1;
 }
 
-export function createDiceGameEngine() {
+export function createDiceGameEngine(heroes) {
   //engine state variables
   let playerHero = null;
   let computerHero = null;

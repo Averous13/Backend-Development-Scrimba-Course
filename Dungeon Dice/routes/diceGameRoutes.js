@@ -1,7 +1,8 @@
 import { createDiceGameEngine } from '../domain/diceGameEngine.js'
+import { getAllHeroes } from '../database/heroes.js';
 import express from 'express';
 
-const engine = createDiceGameEngine();
+const engine = createDiceGameEngine(await getAllHeroes());
 
 const gameRouter = express.Router()
 

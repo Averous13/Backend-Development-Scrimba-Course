@@ -19,14 +19,13 @@ async function seedTable() {
 
         const users = {
             name: 'adib syambudi',
-            email: 'syambudiadib@gmail.com',
             username: 'aDibsyam25',
             password: '12345'
         }
         await db.run(`
-            INSERT INTO users (name, email, username, password)
-            VALUES(?, ?, ?, ?)
-            `, [users.name, users.email, users.username, users.password])
+            INSERT INTO users (name, username, password)
+            VALUES(?, ?, ?)
+            `, [users.name, users.username, users.password])
 
         await db.exec('COMMIT')
         console.log('Heroes record added 12 rows & 1 user')
