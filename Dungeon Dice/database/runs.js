@@ -36,10 +36,10 @@ export async function updateRunStats(runId, outcome){
                 wins = wins + ?,
                 losses = losses + ?
             WHERE id = ?
-            `, [win, lost, userId])
+            `, [win, lost, runId])
 
     } catch (err) {
-        console.err('Error updating run:', err)
+        console.error('Error updating run:', err)
     } finally {
         await db.close()
     }

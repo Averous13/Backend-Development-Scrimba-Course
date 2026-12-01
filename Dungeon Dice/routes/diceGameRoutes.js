@@ -1,5 +1,6 @@
 import { createDiceGameEngine } from '../domain/diceGameEngine.js'
 import { getAllHeroes } from '../database/heroes.js';
+import { createRun, updateRunStats } from '../database/runs.js';
 import express from 'express';
 
 const engine = createDiceGameEngine(await getAllHeroes());
@@ -11,7 +12,7 @@ gameRouter.get('/heroes', (req, res) => {
     res.status(200).json({ heroes: heroes})
 })
 
-gameRouter.post('/battle/start', (req, res) => {
+gameRouter.post('/battle/start', async (req, res) => {
     const { heroId } = req.body
 
     if (!heroId) {
@@ -19,6 +20,12 @@ gameRouter.post('/battle/start', (req, res) => {
     }
 
     const battle = engine.startBattle(heroId)
+
+    req.session.userId = 1
+    if (!req.session.runId) {
+        req.session.runId = await createRun(req.session.userId)
+    }
+
 
     res.status(200).json({
         playerHero: battle.playerHero,
@@ -29,12 +36,17 @@ gameRouter.post('/battle/start', (req, res) => {
     })
 })
 
-gameRouter.post('/battle/round', (req, res) => {
+gameRouter.post('/battle/round', async (req, res) => {
     const round = engine.playRound()
 
     if(!round) {
         res.status(400).json({ message: 'Battle invalid'})
     }
+
+    if(round.outcome !== 'ongoing') {
+        await updateRunStats(req.session.runId, round.outcome)
+    }
+
 
     res.status(200).json({
         playerHero: round.playerHero,

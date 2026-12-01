@@ -5,10 +5,10 @@ async function updateTable() {
     try {
 
         await db.exec(`
-            DROP TABLE users
+            DELETE FROM runs
             `)
 
-        console.log('restart user table')
+        console.log('restart runs table')
         
     } catch (err) {
         console.error('Error altering table', err)
