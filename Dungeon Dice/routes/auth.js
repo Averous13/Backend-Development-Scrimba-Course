@@ -21,7 +21,7 @@ authRouter.get('/me', async (req, res) => {
 })
 
 authRouter.post('/register', async (req, res) => {
-    const { name, username, password } = req.body
+    let { name, username, password } = req.body
     
     if (!name || !username || !password ) {
         return res.status(400).json({ error: "All fields are required." })
@@ -39,11 +39,11 @@ authRouter.post('/register', async (req, res) => {
     try {
         const isExisting = await findUserByUsername(username)
     
-        if (!isExisting) {
+        if (isExisting) {
             return res.status(400).json({ error: "Username already in use." })
         }
 
-        const hashed = await bcrypt(password, 10)
+        const hashed = await bcrypt.hash(password, 10)
         const result = await createUser(name, username, hashed)
 
         req.session.userId = result.lastID
@@ -75,10 +75,10 @@ authRouter.post('/login', async (req, res) => {
             return res.status(401).json({ error: "Invalid Credentials" })
         }
 
-        req.session.userId = user.userId
+        req.session.userId = user.id
         return res.status(200).json({ message: "Logged in" })
     } catch(err) {
-        console.err('Error login:', err)
+        console.error('Error login:', err)
         return res.status(500).json({ error: "Login failed. Please try again." })
     }
 
